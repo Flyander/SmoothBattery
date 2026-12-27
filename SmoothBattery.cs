@@ -8,7 +8,7 @@ using System.Runtime.InteropServices;
 using System.Linq;
 using System.Collections.Generic;
 
-[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+[assembly: System.Reflection.AssemblyVersion("1.1.0.0")]
 class SmoothBattery : ApplicationContext {
     public class Device {
         public string name,kind,state;
@@ -103,9 +103,38 @@ class SmoothBattery : ApplicationContext {
     string previous;
     [DllImport("user32.dll")] static extern bool DestroyIcon(IntPtr h);
     static string Value(Device d) { return d.percent>=0 && d.percent<=100 ? d.percent+"%" : "—"; }
-    static string Status(Device d) {
-        return !d.connected ? "Déconnecté" : d.asleep ? "En veille" : d.charging ? "En charge" : d.state!="current" ? "Dernière mesure" : "Connecté";
+    static string language="auto";
+    static string TextFor(string fr,string en) {
+        return language=="fr" || (language=="auto" && System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName=="fr") ? fr : en;
     }
+    string Preference { get {return Path.Combine(local,"SmoothBattery","language.txt");} }
+    void ConfigureMenu() {
+        menu.Items.Clear();
+        menu.Items.Add(TextFor("Voir les batteries","Show batteries"),null,(o,e)=>ShowPanel());
+        var languages=new ToolStripMenuItem(TextFor("Langue","Language"));
+        foreach(string code in new[]{"auto","fr","en"}) {
+            var option=new ToolStripMenuItem(code=="auto"?TextFor("Langue de Windows","Windows language"):code=="fr"?"Français":"English");
+            option.Checked=language==code;
+            string selected=code;
+            option.Click+=(o,e)=>{
+                language=selected;
+                try {
+                    Directory.CreateDirectory(Path.GetDirectoryName(Preference));
+                    File.WriteAllText(Preference,language);
+                } catch(IOException) {} catch(UnauthorizedAccessException) {}
+                panel.Invalidate();
+                Publish(false);
+            };
+            languages.DropDownItems.Add(option);
+        }
+        menu.Items.Add(languages);
+        menu.Items.Add(TextFor("Quitter le widget","Exit widget"),null,(o,e)=>ExitThread());
+    }
+    static string Status(Device d) {
+        return !d.connected ? TextFor("Déconnecté","Disconnected") : d.asleep ? TextFor("En veille","Asleep") :
+            d.charging ? TextFor("En charge","Charging") : d.state!="current" ? TextFor("Dernière mesure","Last reading") : TextFor("Connecté","Connected");
+    }
+
     static Color Accent(Device d) {
         return !d.connected || d.asleep || d.state!="current" ? Color.Silver : d.charging ? Color.LightGreen : d.percent<=20 ? Color.Salmon : d.kind=="headset" ? Color.Plum : Color.Turquoise;
     }
@@ -180,27 +209,7 @@ class SmoothBattery : ApplicationContext {
             if(panel.Visible) panel.Invalidate();
         } catch(IOException) {} catch(ArgumentException) {} catch(InvalidOperationException) {}
     }
-    void ShowPanel() {
-        var p=Cursor.Position;
-        var a=Screen.FromPoint(p).WorkingArea;
-        panel.Height=54+devices.Length*70;
-        panel.Location=new Point(Math.Max(a.Left,Math.Min(a.Right-panel.Width,p.X-panel.Width/2)),p.Y-panel.Height-30<a.Top?p.Y+30:p.Y-panel.Height-30);
-        using(var path=new GraphicsPath()) {
-            int w=panel.Width-32,h=panel.Height-32;
-            path.AddArc(0,0,32,32,180,90); path.AddArc(w,0,32,32,270,90);
-            path.AddArc(w,h,32,32,0,90); path.AddArc(0,h,32,32,90,90);
-            panel.Region=new Region(path);
-        }
-        panel.Show();panel.Activate();panel.Invalidate();
-    }
-    SmoothBattery() {
-        menu.Items.Add("Voir les batteries",null,(o,e)=>ShowPanel());
-        menu.Items.Add("Quitter le widget",null,(o,e)=>ExitThread());
-        panel.Deactivate+=(o,e)=>panel.Hide();
-        panel.KeyDown+=(o,e)=>{if(e.KeyCode==Keys.Escape) panel.Hide();};
-        panel.Click+=(o,e)=>panel.Hide();
-        panel.Paint+=(o,e)=>{
-            var g=e.Graphics;
+    void PaintPanel(Graphics g) {
             using(var title=new Font("Segoe UI",12,FontStyle.Bold))
             using(var label=new Font("Segoe UI",10))
             using(var small=new Font("Segoe UI",9))
@@ -218,9 +227,33 @@ class SmoothBattery : ApplicationContext {
                     }
                 }
             }
-        };
+    }
+    void ShowPanel() {
+        var p=Cursor.Position;
+        var a=Screen.FromPoint(p).WorkingArea;
+        panel.Height=54+devices.Length*70;
+        panel.Location=new Point(Math.Max(a.Left,Math.Min(a.Right-panel.Width,p.X-panel.Width/2)),p.Y-panel.Height-30<a.Top?p.Y+30:p.Y-panel.Height-30);
+        using(var path=new GraphicsPath()) {
+            int w=panel.Width-32,h=panel.Height-32;
+            path.AddArc(0,0,32,32,180,90); path.AddArc(w,0,32,32,270,90);
+            path.AddArc(w,h,32,32,0,90); path.AddArc(0,h,32,32,90,90);
+            panel.Region=new Region(path);
+        }
+        panel.Show();panel.Activate();panel.Invalidate();
+    }
+    SmoothBattery() {
+        try {
+            if(File.Exists(Preference)) {
+                string saved=File.ReadAllText(Preference).Trim();
+                if(saved=="fr" || saved=="en") language=saved;
+            }
+        } catch(IOException) {} catch(UnauthorizedAccessException) {}
+        panel.Deactivate+=(o,e)=>panel.Hide();
+        panel.KeyDown+=(o,e)=>{if(e.KeyCode==Keys.Escape) panel.Hide();};
+        panel.Click+=(o,e)=>panel.Hide();
+        panel.Paint+=(o,e)=>PaintPanel(e.Graphics);
         receiver.left=ShowPanel;
-        receiver.right=()=>menu.Show(Cursor.Position);
+        receiver.right=()=>{ConfigureMenu();menu.Show(Cursor.Position);};
         receiver.reset=()=>reset=true;
         timer.Tick+=(o,e)=>RefreshData(); RefreshData();timer.Start();
     }
