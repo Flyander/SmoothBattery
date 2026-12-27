@@ -1,38 +1,41 @@
 # SmoothBattery
 
-**Français** · [English](README.md) · [Télécharger](https://github.com/Flyander/SmoothBattery/releases/latest) · [Vidéo MP4](https://github.com/Flyander/SmoothBattery/releases/download/v1.1.0/smoothbattery-fr.mp4)
+[English](README.md) · [Télécharger pour Windows x64](https://github.com/Flyander/SmoothBattery/releases/latest/download/SmoothBattery.exe) · [Démo à 60 images/s](https://github.com/Flyander/SmoothBattery/releases/download/v1.1.0/smoothbattery-fr-60fps.mp4)
 
-![Dans Smooth, un clic sur la souris affiche le niveau du casque et de la souris.](media/smoothbattery-fr.webp)
+SmoothBattery affiche dans la barre [Smooth](https://github.com/fursonek/smooth) les niveaux de batterie relevés par [BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor). Cliquez sur une icône pour voir tous vos appareils et repérer ceux qui sont en charge.
 
-*Démonstration animée avec des données fictives et des éléments rendus par [Smooth](https://github.com/fursonek/smooth) et SmoothBattery.*
-
-Affiche les niveaux de batterie des périphériques sans fil dans la barre de [Smooth](https://github.com/fursonek/smooth) sous Windows 11 x64. [BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) fournit les mesures en arrière-plan. Les deux applications restent indépendantes.
+![Un clic ouvre le panneau des batteries. L’icône de la souris passe au vert au début de la charge.](media/smoothbattery-fr.webp)
 
 ## Installation
 
-1. Lancez BatteryHub et vérifiez que les périphériques apparaissent dans son tableau de bord. Lancez Smooth avec le remplacement de la barre des tâches activé.
-2. Téléchargez [SmoothBattery.exe](https://github.com/Flyander/SmoothBattery/releases/latest/download/SmoothBattery.exe) et placez-le dans un dossier permanent. Conservez son nom pour que les épingles restent valides. Le binaire est compilé localement et sans signature numérique.
-3. Lancez-le puis ouvrez les réglages de Smooth, rubrique **Barre → Icônes de la zone de notification**. Épinglez le symbole et le niveau de chaque appareil dans cet ordre. Il y a quatre entrées pour un casque et une souris.
-4. Pour un lancement à la connexion, placez un raccourci vers le fichier dans le dossier Windows `shell:startup`.
+Sous Windows 11 x64, activez le remplacement de la barre des tâches dans Smooth. Lancez BatteryHub et vérifiez que vos appareils apparaissent dans son tableau de bord.
 
-## Langue
+1. Enregistrez `SmoothBattery.exe` dans un dossier permanent et lancez-le. L’exécutable n’est pas signé.
+2. Dans Smooth, ouvrez **Paramètres → Barre → Icônes de la zone de notification**.
+3. Épinglez l’icône de chaque appareil, puis son pourcentage. Comptez quatre emplacements pour un casque et une souris.
 
-Le widget suit la langue de Windows au premier lancement. Il utilise le français sur un système francophone et l’anglais dans les autres cas. Pour changer de langue, faites un clic droit sur une icône du widget et choisissez **Langue → Français**, **English** ou **Langue de Windows**. Le réglage est conservé dans `%LOCALAPPDATA%\SmoothBattery\language.txt`.
+Smooth identifie les épingles par le nom de l’exécutable. Pour une mise à jour, quittez le widget et remplacez le fichier sans le renommer. Pour le lancer à l’ouverture de session, ajoutez un raccourci dans `shell:startup`.
 
-## Utilisation
+## Lire les niveaux de batterie
 
-Le casque est violet et la souris turquoise. Le rouge signale une batterie à 20 % ou moins, le vert une charge en cours et le gris une mesure ancienne ou un appareil indisponible. Les autres types utilisent un pictogramme de batterie. Survolez une icône pour identifier le périphérique. Cliquez pour afficher le détail de tous les appareils. Un clic droit permet de quitter le widget.
+Survolez une icône pour voir le nom de l’appareil et son niveau de charge. Le casque apparaît en violet, la souris en turquoise. Les autres appareils utilisent un symbole de batterie.
 
-Les emplacements suivent l’ordre des périphériques dans BatteryHub. Un nouvel appareil peut nécessiter deux épingles supplémentaires. Smooth peut regrouper les icônes si l’espace disponible est limité.
+| Couleur | État de l’appareil |
+| --- | --- |
+| Vert | En charge |
+| Rouge | 20 % ou moins, hors charge |
+| Gris | En veille, déconnecté ou dernière mesure connue |
 
-## Diagnostic
+Un clic droit sur une icône permet de changer de **Langue** ou de quitter le widget. Par défaut, le widget utilise le français si Windows est en français et l’anglais dans les autres cas. Les appareils suivent l’ordre de BatteryHub.
 
-Le widget lit toutes les trois secondes le fichier local `WirelessBattery\status.json` dans les données locales de l’utilisateur ou dans le cache local du paquet Microsoft Store de BatteryHub. Il ne communique pas avec un serveur. En l’absence du fichier ou après quinze minutes sans actualisation, les icônes disparaissent. Gardez BatteryHub ouvert.
+## Une icône manque ?
 
-Après un redémarrage de Smooth ou de l’Explorateur, le widget réenregistre ses icônes. Consultez `%LOCALAPPDATA%\SmoothBattery\status.txt` pour voir le processus qui héberge la zone de notification et le nombre d’icônes enregistrées. Si les icônes sont enregistrées mais invisibles, vérifiez les épingles dans Smooth.
+Vérifiez d’abord que BatteryHub détecte l’appareil. Toutes les trois secondes, SmoothBattery consulte son fichier local `WirelessBattery\status.json`. Si le fichier disparaît ou reste inchangé pendant 15 minutes, le widget masque les icônes.
 
-## Compilation et retrait
+Si BatteryHub actualise bien les données, ouvrez `%LOCALAPPDATA%\SmoothBattery\status.txt`. La mention `4/4` indique que les quatre icônes sont enregistrées. Si elles restent invisibles, vérifiez les épingles dans Smooth.
 
-Exécutez `build.cmd` sous Windows 11 x64 avec le compilateur .NET Framework 4.x fourni par Windows. Le programme utilise Windows Forms et les API de notification de Windows. Versions testées avec Smooth 0.6.0 et BatteryHub 1.1.5.
+## Compilation
 
-Pour retirer le widget, quittez-le par clic droit, retirez les épingles dans Smooth, puis supprimez le raccourci éventuel et l’exécutable. Le fichier de diagnostic peut aussi être supprimé.
+Lancez `build.cmd` à la racine du dépôt. Le script utilise le compilateur .NET Framework intégré à Windows 11. Versions testées avec Smooth 0.6.0 et BatteryHub 1.1.5.
+
+La démo utilise des mesures fictives et des éléments d’interface rendus par Smooth et SmoothBattery.

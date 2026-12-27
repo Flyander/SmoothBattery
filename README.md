@@ -1,38 +1,41 @@
 # SmoothBattery
 
-**English** · [Français](README.fr.md) · [Download](https://github.com/Flyander/SmoothBattery/releases/latest) · [Watch MP4](https://github.com/Flyander/SmoothBattery/releases/download/v1.1.0/smoothbattery-en.mp4)
+[Français](README.fr.md) · [Download for Windows x64](https://github.com/Flyander/SmoothBattery/releases/latest/download/SmoothBattery.exe) · [Demo at 60 fps](https://github.com/Flyander/SmoothBattery/releases/download/v1.1.0/smoothbattery-en-60fps.mp4)
 
-![Clicking the mouse icon in Smooth reveals the battery levels for both the mouse and headset.](media/smoothbattery-en.webp)
+SmoothBattery puts the battery levels reported by [BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) in the [Smooth](https://github.com/fursonek/smooth) bar. Click any device icon to see all your devices and which ones are charging.
 
-*Animated demonstration using sample data and UI elements rendered by [Smooth](https://github.com/fursonek/smooth) and SmoothBattery.*
+![A click opens the battery panel. The mouse turns green when charging starts.](media/smoothbattery-en.webp)
 
-See your wireless headset and mouse battery levels in the [Smooth](https://github.com/fursonek/smooth) bar on Windows 11 x64. [BatteryHub](https://github.com/krisgfx9/Wireless-Device-Battery-Monitor) reads your devices in the background. Both apps can be updated independently.
+## Setup
 
-## Installation
+You’ll need Windows 11 x64, Smooth with taskbar replacement enabled, and BatteryHub running. Check that your devices appear in BatteryHub first.
 
-1. Start BatteryHub and check that your devices appear in its dashboard. Start Smooth with taskbar replacement enabled.
-2. Download [SmoothBattery.exe](https://github.com/Flyander/SmoothBattery/releases/latest/download/SmoothBattery.exe) to a permanent folder. Keep the filename so your pins continue to work. The executable is built locally and unsigned.
-3. Launch it and open **Settings → Bar → Tray icons** in Smooth. Pin the symbol and level for each device in that order. A headset and mouse use four pins.
-4. To run at sign-in, place a shortcut to the executable in the Windows `shell:startup` folder.
+1. Save `SmoothBattery.exe` in a permanent folder and run it. The executable is unsigned.
+2. In Smooth, open **Settings → Bar → Tray icons**.
+3. Pin each device’s icon followed by its percentage. A headset and mouse take four slots.
 
-## Language
+Smooth remembers pins by executable name. When updating, quit the widget and replace the file without renaming it. To launch at sign-in, put a shortcut in `shell:startup`.
 
-SmoothBattery defaults to French on French-language Windows systems and English elsewhere. Right-click a widget icon and choose **Language → English**, **Français** or **Windows language**. The choice is saved in `%LOCALAPPDATA%\SmoothBattery\language.txt`.
+## Reading the bar
 
-## Using the widget
+Hover over an icon for the device name and charge level. Purple identifies a headset and turquoise a mouse. Other devices use a battery symbol.
 
-Purple identifies the headset and turquoise identifies the mouse. Red indicates 20% or less, green means charging and grey marks an old reading or unavailable device. Other device types use a battery symbol. Hover to identify a device, click to see all readings or right-click to exit.
+| Colour | Device state |
+| --- | --- |
+| Green | Charging |
+| Red | 20% or less, unplugged |
+| Grey | Asleep, disconnected or showing the last known reading |
 
-Slots follow the order in BatteryHub. Each additional device may require two more pins. Smooth may group icons when space is limited.
+Right-click any icon to change **Language** or quit. The default follows Windows, with English as the fallback. Device order follows BatteryHub.
 
-## Troubleshooting
+## Missing icons?
 
-Every three seconds the widget checks `WirelessBattery\status.json` in your local app data or the BatteryHub Microsoft Store package cache. It makes no network requests. Icons disappear if the file is missing or more than 15 minutes old. Keep BatteryHub running.
+Check the device in BatteryHub first. SmoothBattery reads its local `WirelessBattery\status.json` every three seconds. If the file disappears or goes 15 minutes without an update, the widget hides the icons.
 
-The widget registers its icons again when Smooth or Explorer restarts. Check `%LOCALAPPDATA%\SmoothBattery\status.txt` for the tray host process ID and icon count. If icons are registered but missing, check your pins in Smooth.
+If BatteryHub is up to date, check `%LOCALAPPDATA%\SmoothBattery\status.txt`. A count of `4/4` means all four icons were registered. Check the pins in Smooth if they’re still missing.
 
-## Build and removal
+## Build
 
-Run `build.cmd` on Windows 11 x64 with the Windows .NET Framework 4.x compiler. SmoothBattery uses Windows Forms and the Windows notification area APIs. Tested with Smooth 0.6.0 and BatteryHub 1.1.5.
+Run `build.cmd` from the repository root. It uses the .NET Framework compiler included with Windows 11. Tested with Smooth 0.6.0 and BatteryHub 1.1.5.
 
-To remove the widget, exit from the right-click menu, unpin the icons, then delete the executable and any startup shortcut. You may also remove the diagnostic and language files.
+The demo uses sample readings and interface elements rendered by Smooth and SmoothBattery.
